@@ -176,3 +176,25 @@ def test_sample():
 #             cameras[name].all_files[idx + 1],
 #         ]
 #         assert any(path == cand for cand in candidates)
+
+
+def test_sample_stays_inside_the_recording():
+    # At Unix time a float64 only resolves about 0.24 us, so a rounded 1 / hz
+    # step used to drift and the last sample could land past the last row.
+    dataset = DummyDataset()
+    hz = 265
+    samples = list(
+        Sampler().sample(
+            dataset,
+            episode=dataset.meta.episodes[0],
+            hz=hz,
+        )
+    )
+
+    # The cameras stop first.
+    timestamps = dataset.load_cameras()["head"].load_timestamps()
+    assert samples[-1].timestamp <= timestamps[-1]
+    expected = timestamps[0] + np.arange(len(samples)) / hz
+    np.testing.assert_allclose(
+        [sample.timestamp for sample in samples], expected, rtol=0, atol=1e-6
+    )
