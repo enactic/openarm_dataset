@@ -130,7 +130,9 @@ class Sampler:
             start_time = max(start_time, timestamps[0])
             end_time = min(end_time, timestamps[-1])
 
-        return np.arange(start_time, end_time, 1.0 / hz)
+        # Step from 0, not from the Unix time: there the rounding of each step
+        # adds up, and the last sample can land past end_time.
+        return start_time + np.arange(0, end_time - start_time, 1.0 / hz)
 
     def _sample(
         self,
