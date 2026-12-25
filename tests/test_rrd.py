@@ -14,7 +14,7 @@
 
 import pytest
 
-pytest.importorskip("rerun", minversion="0.33")
+pytest.importorskip("rerun", minversion="0.38")
 
 from pathlib import Path
 
@@ -39,7 +39,7 @@ def reader(dataset, tmp_path_factory):
     dataset.write(rrd_path, "rrd")
     assert rrd_path.exists()
 
-    return rr.experimental.RrdReader(rrd_path)
+    return rr.chunk.RrdReader(rrd_path)
 
 
 def _column_info(chunk_stream, entity):
